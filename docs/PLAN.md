@@ -254,30 +254,46 @@ the preflight`, `fix: state the one second timing floor in the load report`, and
 
 ## Phase 7 — Delivery automation and packaging (est. 2–3 h)
 
-- [ ] CI workflow: gofmt, go vet, go test, tsc, vitest, builds on every push
-- [ ] Deploy workflow on `main` via GitHub OIDC; IAM role defined in CDK, trusted only for this repo's `main` branch
-- [ ] Application roles limited to the resources and actions they need
-- [ ] Frontend deployed to a private S3 bucket behind CloudFront (OAC); CloudFront URL added to Cognito callbacks and CORS
-- [ ] README: setup, architecture, API examples, test commands, benchmark results, recovery steps, tradeoffs (polling, small catalog, hot-key contention on a popular card), teardown
-- [ ] Secret scan before going public; `.env.local` never committed
-- [ ] 2–3 minute demo: normal reservation, competing burst, duplicate handling, worker recovery
+- [x] CI workflow: gofmt, go vet, go test, tsc, vitest, builds on every push (plus `cdk synth` and the DynamoDB Local tests)
+- [x] Deploy workflow on `main` via GitHub OIDC; IAM role defined in CDK, trusted only for this repo's `main` branch
+- [x] Application roles limited to the resources and actions they need (API and worker roles write only to their own log groups)
+- [x] Frontend deployed to a private S3 bucket behind CloudFront (OAC); CloudFront URL added to Cognito callbacks and CORS
+- [x] README: setup, architecture, API examples, test commands, benchmark results, recovery steps, tradeoffs (polling, small catalog, hot-key contention on a popular card), teardown
+- [x] Secret scan before going public; `.env.local` never committed
+- [ ] 2–3 minute demo: normal reservation, competing burst, duplicate handling, worker recovery (deferred by the maintainer; the README gets the link when it exists)
 
 **Commits**
-- [ ] `ci: deploy tested application builds through scoped AWS roles`
-- [ ] `docs: document architecture benchmarks recovery and demonstration`
+- [x] `ci: deploy tested application builds through scoped AWS roles` (`bde0672`)
+- [ ] `docs: document architecture benchmarks recovery and demonstration` (the README part is committed as `docs: rewrite README with architecture setup and guarantees`, `e0b542c`; the demonstration is still to come)
+
+Also committed (one logical change each), through pull requests #1 to #8 merged with merge commits:
+build hygiene (`make install`, the frontend in `make build`, `fix: reject unknown statuses when reading a
+reservation`), `ci: run tests builds and synth on every push and pull request`, the runtime
+`config.json` and the prod `Frontend` construct, the `pokedrop-ci` stack and its immutable-subject fix,
+`fix: ship only the generated config.json with the frontend`, `feat: limit Lambda log access to each
+function's own log group`, `docs: add MIT license`, `docs: record pre-public checks`, and the decisions
+entries.
 
 **Milestone**
-- [ ] A reviewer can open the app, inspect the code, reproduce the tests, and understand the decisions
+- [ ] A reviewer can open the app, inspect the code, reproduce the tests, and understand the decisions (open until the demo is done or dropped)
+
+> Verified (2026-11-11 to 2026-11-18): `pokedrop-prod` serves the site at the CloudFront URL over HTTPS
+> with the bucket unreachable directly, prod's own `config.json`, CORS and Cognito limited to that
+> origin (decision 62); pushes to `main` deploy through the OIDC role, and a dispatch from another
+> branch is refused at `AssumeRoleWithWebIdentity` (decision 69); after the log-role change the
+> maintainer confirmed no managed policy on the four new roles, and both log groups on dev and prod
+> kept receiving lines; the deploys after merging PRs #6 and #8 reported 0 differences; a fresh clone
+> passes `make install && make test`; gitleaks found no leaks in any commit (decision 72).
 
 ---
 
 ## Final portfolio package
 
-- [ ] Deployed demo
-- [ ] Public repository
-- [ ] Passing tests
-- [ ] Reproducible benchmark report
-- [ ] Recovery walkthrough
+- [x] Deployed demo (<https://d1ewiq3l30zml1.cloudfront.net>)
+- [x] Public repository
+- [x] Passing tests
+- [x] Reproducible benchmark report
+- [x] Recovery walkthrough
 - [ ] Resume bullets updated with measured results
 
 ## References
